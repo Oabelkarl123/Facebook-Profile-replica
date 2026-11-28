@@ -1,0 +1,122 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name }} | Profile</title>
+    <link rel="stylesheet" href="{% static 'profiles/css/style.css' %}">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">facebook</span>
+        <input class="search" type="text" placeholder="Search" aria-label="Search">
+        <nav class="topnav">
+            <a href="#">Home</a>
+            <a href="#">Friends</a>
+            <a href="#" class="active">Profile</a>
+        </nav>
+    </div>
+</header>
+
+<section class="cover">
+    <img src="{% static 'profiles/img/cover.svg' %}" alt="Cover photo">
+</section>
+
+<section class="profile-head">
+    <div class="avatar-wrap">
+        {% if profile.profile_picture %}
+            <img id="avatar" class="avatar" src="{{ profile.profile_picture.url }}" alt="{{ profile.full_name }}">
+        {% else %}
+            <img id="avatar" class="avatar" src="{% static 'profiles/img/default-avatar.svg' %}" alt="Default avatar">
+        {% endif %}
+    </div>
+
+    <div class="identity">
+        <h1>{{ profile.full_name }}</h1>
+        <p class="friend-count">{{ friends|length }} friends</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="upload-form" id="upload-form">
+        {% csrf_token %}
+        <label for="id_profile_picture" class="btn btn-primary">Change profile picture</label>
+        <input type="file" name="profile_picture" id="id_profile_picture" accept="image/*" hidden>
+        <button type="submit" class="btn btn-save" id="save-btn" hidden>Save</button>
+    </form>
+</section>
+
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+        <div class="msg {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<nav class="tabs">
+    <a href="#" class="tab active">Posts</a>
+    <a href="#" class="tab">About</a>
+    <a href="#" class="tab">Friends</a>
+    <a href="#" class="tab">Photos</a>
+</nav>
+
+<main class="layout">
+    <aside class="sidebar">
+        <div class="card">
+            <h2>Intro</h2>
+            <p class="bio">{{ profile.bio }}</p>
+            <ul class="intro-list">
+                {% if profile.works_at %}<li>Works at <strong>{{ profile.works_at }}</strong></li>{% endif %}
+                {% if profile.studied_at %}<li>Studied at <strong>{{ profile.studied_at }}</strong></li>{% endif %}
+                {% if profile.lives_in %}<li>Lives in <strong>{{ profile.lives_in }}</strong></li>{% endif %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Friends</h2>
+            <div class="friend-grid">
+                {% for f in friends %}
+                    <div class="friend">
+                        <div class="friend-pic">{{ f|slice:":1" }}</div>
+                        <span>{{ f }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </aside>
+
+    <section class="feed">
+        <div class="card composer">
+            <img class="mini-avatar" src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profiles/img/default-avatar.svg' %}{% endif %}" alt="">
+            <input type="text" placeholder="What's on your mind, {{ profile.full_name|truncatewords:1 }}?" aria-label="Create post">
+        </div>
+
+        {% for post in posts %}
+        <article class="card post">
+            <header class="post-head">
+                <img class="mini-avatar" src="{% if profile.profile_picture %}{{ profile.profile_picture.url }}{% else %}{% static 'profiles/img/default-avatar.svg' %}{% endif %}" alt="">
+                <div>
+                    <strong>{{ profile.full_name }}</strong>
+                    <small>{{ post.time }}</small>
+                </div>
+            </header>
+            <p>{{ post.text }}</p>
+            <div class="post-stats">
+                <span>{{ post.likes }} likes</span>
+                <span>{{ post.comments }} comments</span>
+            </div>
+            <div class="post-actions">
+                <button type="button">Like</button>
+                <button type="button">Comment</button>
+                <button type="button">Share</button>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+</main>
+
+<script src="{% static 'profiles/js/main.js' %}"></script>
+</body>
+</html>
