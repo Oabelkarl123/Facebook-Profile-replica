@@ -1,14 +1,21 @@
+
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Change this before going live
 SECRET_KEY = "change-me-to-a-long-random-string"
 
-# Set to False once the site is running on PythonAnywhere
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".pythonanywhere.com"]
+ALLOWED_HOSTS = [
+    'facebook-profile-replica.vercel.app',
+    'localhost',
+    '127.0.0.1',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://facebook-profile-replica.vercel.app',
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -68,11 +75,9 @@ TIME_ZONE = "Asia/Manila"
 USE_I18N = True
 USE_TZ = True
 
-# Static files (CSS, JS, default images)
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-# Media files (uploaded profile pictures)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
